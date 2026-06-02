@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+  <h1>Online Book Store</h1>
+</header>
+
+<div class="container">
+
+  <!-- SEARCH -->
+  <div class="search">
+    <input type="text" id="search" placeholder="Search books...">
+    <button onclick="searchBooks()">Search</button>
+  </div>
+
+  <!-- ADD BOOK -->
+  <div class="add-book">
+    <h2>Add Book</h2>
+
+    <input id="title" placeholder="Title">
+
+    <input id="author" placeholder="Author Name">       
+
+    <input id="price" placeholder="Price">
+    <input id="category" placeholder="Category">
+    <input id="image" placeholder="Image URL">
+
+    <button onclick="addBook()">Add Book</button>
+  </div>
+
+  <!-- BOOK LIST -->
+  <div id="bookList"></div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
