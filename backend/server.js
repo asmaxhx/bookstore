@@ -9,7 +9,7 @@ app.use(cors());
 app.use(express.json());
 
 /*
-GET ALL BOOKS (JOIN authors)
+GET ALL BOOKS
 */
 app.get("/books", (req, res) => {
   const sql = `
@@ -34,7 +34,15 @@ app.get("/books", (req, res) => {
 SEARCH BOOKS
 */
 app.get("/books/search/:keyword", (req, res) => {
-  const keyword = `%${req.params.keyword}%`;
+  const keyword = req.params.keyword?.trim();
+
+  if (!keyword) {
+    return res.status(400).json({
+      error: "Please enter a book title or author name to search"
+    });
+  }
+
+  const searchKeyword = `%${keyword}%`;
 
   const sql = `
     SELECT 
@@ -49,7 +57,7 @@ app.get("/books/search/:keyword", (req, res) => {
     WHERE books.title LIKE ? OR authors.name LIKE ?
   `;
 
-  db.query(sql, [keyword, keyword], (err, results) => {
+  db.query(sql, [searchKeyword, searchKeyword], (err, results) => {
     if (err) return res.status(500).json(err);
     res.json(results);
   });
@@ -57,8 +65,6 @@ app.get("/books/search/:keyword", (req, res) => {
 
 /*
 ADD BOOK (SMART AUTHOR HANDLING)
-- If author exists → reuse
-- If not → create new author
 */
 app.post("/books", (req, res) => {
   const { title, price, category, image, author } = req.body;
@@ -67,7 +73,6 @@ app.post("/books", (req, res) => {
     return res.status(400).json({ error: "All fields are required" });
   }
 
-  // STEP 1: check if author exists
   db.query(
     "SELECT id FROM authors WHERE name = ?",
     [author],
@@ -75,17 +80,13 @@ app.post("/books", (req, res) => {
       if (err) return res.status(500).json(err);
 
       if (results.length > 0) {
-        // AUTHOR EXISTS
-        const author_id = results[0].id;
-        insertBook(author_id);
+        insertBook(results[0].id);
       } else {
-        // CREATE AUTHOR
         db.query(
           "INSERT INTO authors (name) VALUES (?)",
           [author],
           (err, result) => {
             if (err) return res.status(500).json(err);
-
             insertBook(result.insertId);
           }
         );
@@ -93,7 +94,6 @@ app.post("/books", (req, res) => {
     }
   );
 
-  // STEP 2: insert book
   function insertBook(author_id) {
     db.query(
       `INSERT INTO books (title, price, category, image, author_id)

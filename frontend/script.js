@@ -103,13 +103,28 @@ function deleteBook(id) {
 SEARCH BOOKS
 */
 function searchBooks() {
-  const keyword = document.getElementById("search").value;
+  const keyword = document.getElementById("search").value.trim();
+  const error = document.getElementById("searchError");
+
+  // Check if search box is empty
+  if (keyword === "") {
+    error.textContent = "Please enter a book title or author name.";
+    return;
+  }
+
+  // Clear previous error message
+  error.textContent = "";
 
   fetch(`http://localhost:3000/books/search/${keyword}`)
     .then(response => response.json())
     .then(data => {
       const bookList = document.getElementById("bookList");
       bookList.innerHTML = "";
+
+      if (data.length === 0) {
+        bookList.innerHTML = "<p>No books found.</p>";
+        return;
+      }
 
       data.forEach(book => {
         bookList.innerHTML += `
@@ -122,5 +137,8 @@ function searchBooks() {
         `;
       });
     })
-    .catch(err => console.error("Search failed:", err));
+    .catch(err => {
+      console.error("Search failed:", err);
+      error.textContent = "Search failed. Please try again.";
+    });
 }
